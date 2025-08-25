@@ -12,8 +12,8 @@ n_train = 800  # 时间步数
 X_train = np.random.normal(loc=1.0, scale=0.05, size=(n_train, 1))  # 一维特征
 
 # 测试数据
-n_test_normal = 200
-n_test_anomaly = 40
+n_test_normal = 200  # 正常测试样本数量
+n_test_anomaly = 40  # 异常测试样本数量（模拟故障）
 
 # 正常振动
 X_test_normal = np.random.normal(loc=1.0, scale=0.05, size=(n_test_normal, 1))
@@ -31,14 +31,21 @@ y_true = y_true[shuffle_idx]
 # =====================
 # 2. OC-SVM 训练与预测
 # =====================
+# kernel='rbf'：使用高斯径向基核函数
+# gamma=0.1：RBF 核函数参数，控制“高斯宽度”，数值越小，核越宽，越容易判断为正常
+# nu=0.05：上界参数，表示训练数据中允许的异常比例（5%），OC-SVM 偏保守
+# model.fit(X_train)：仅使用正常数据训练模型
 model = svm.OneClassSVM(kernel='rbf', gamma=0.1, nu=0.05)
 model.fit(X_train)
+
+# 预测测试数据，1 表示预测为正常，-1 表示预测为异常
 y_pred = model.predict(X_test)
 
 # =====================
 # 3. 计算准确率和异常检测率
 # =====================
 accuracy = np.mean(y_pred == y_true)
+# 异常检测率 = 检测到的异常数量 / 实际异常数量
 anomaly_detection_rate = np.sum((y_pred == -1) & (y_true == -1)) / np.sum(y_true == -1)
 
 print(f"整体准确率: {accuracy:.2%}")
